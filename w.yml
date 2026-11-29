@@ -38,3 +38,23 @@ jobs:
           path: ffmpeg-build
           submodules: recursive
           fetch-depth: 1
+
+      - name: Pick Xcode
+        if: ${{ vars.IOS_XCODE && vars.IOS_XCODE != '' }}
+        run: |
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          sudo xcode-select -s "${{ vars.IOS_XCODE }}"
+          xcodebuild -version
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Build the iOS ffmpeg (static, device + simulator)
+        working-directory: ffmpeg-build
+        run: |
+          brew install nasm automake autoconf libtool pkg-config meson ninja
