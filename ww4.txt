@@ -1,0 +1,15 @@
+          scripts/build-ios.sh iphonesimulator
+
+      # The app needs both JS bundles built once, before the framework compiles them in.
+      - name: Build the shared engine bundle
+        working-directory: .ymusic-src
+        run: ./gradlew -Pproduction=true :engine-js:closureJs :engine-js:closurePlayerJs
+
+      # a concrete bundle id is stamped because a personal team cannot sign the upstream one.
+      - name: Patched project and bundle id
+        run: |
+          set -euo pipefail
+          P=.ymusic-src/iosApp/iosApp.xcodeproj/project.pbxproj
+          cp iosApp.xcodeproj/project.pbxproj "$P"
+          /usr/libexec/PlistBuddy -c "Set :PRODUCT_BUNDLE_IDENTIFIER $APP_BUNDLE_ID" "$P"
+        env:
